@@ -1,36 +1,269 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Chat Application Documentation  
+**Stack:** Next.js + Redux Toolkit + Express.js + Google OAuth + Socket.io + MongoDB  
 
-## Getting Started
+---
 
-First, run the development server:
+# 1. Overview
 
-```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
-```
+This project is a **real-time chat application** built with a modern full-stack architecture. It supports authentication via Google OAuth, real-time messaging, and scalable state management using Redux Toolkit.
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+---
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+# 2. Architecture
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+## Frontend (Next.js)
+- UI rendering
+- Global state management (Redux Toolkit)
+- Real-time communication (Socket.io client)
 
-## Learn More
+## Backend (Express.js)
+- Authentication (Google OAuth)
+- REST APIs (users, chats, messages)
+- WebSocket server (Socket.io)
 
-To learn more about Next.js, take a look at the following resources:
+## Database (MongoDB)
+- Stores users, chats, and messages
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+---
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+# 3. Project Structure
 
-## Deploy on Vercel
+/frontend  
+  /app  
+  /components  
+  /lib  
+    /features  
+      authSlice.js  
+      chatSlice.js  
+      messageSlice.js  
+      uiSlice.js  
+    store.js  
+    ReduxProvider.js  
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+/backend  
+  /controllers  
+  /models  
+  /routes  
+  /config  
+  server.js  
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+---
+
+# 4. Features
+
+## Core Features
+- Google OAuth authentication
+- One-to-one chat
+- Real-time messaging
+- Conversation list
+- Persistent login
+
+## Advanced Features
+- Typing indicators
+- Online/offline status
+- Notifications
+- Optimistic UI updates
+
+---
+
+# 5. Authentication Flow (Google OAuth)
+
+1. User clicks **Login with Google**  
+2. Frontend redirects to backend `/auth/google`  
+3. Backend authenticates via Google  
+4. User data is stored/retrieved from DB  
+5. Session or token is returned  
+6. Frontend stores user in Redux  
+
+---
+
+# 6. Redux Toolkit Design
+
+## Store Structure
+
+state = {  
+  auth: {  
+    user,  
+    token  
+  },  
+  chats: {  
+    conversations,  
+    activeChatId  
+  },  
+  messages: {  
+    byChatId  
+  },  
+  ui: {  
+    typingUsers,  
+    loading  
+  }  
+}  
+
+---
+
+## Slices
+
+### authSlice
+- Handles login/logout  
+- Stores user info  
+
+### chatSlice
+- Stores conversations  
+- Tracks active chat  
+
+### messageSlice
+- Stores messages per chat  
+- Handles new messages  
+
+### uiSlice
+- Typing indicators  
+- UI states  
+
+---
+
+# 7. API Design (Backend)
+
+## Auth
+GET /auth/google  
+GET /auth/google/callback  
+
+## Chats
+GET /chats  
+
+## Messages
+GET /messages/:chatId  
+POST /messages  
+
+---
+
+# 8. Database Schema
+
+## User
+{  
+  _id,  
+  name,  
+  email,  
+  avatar  
+}  
+
+## Chat
+{  
+  _id,  
+  members: [userId1, userId2]  
+}  
+
+## Message
+{  
+  _id,  
+  chatId,  
+  senderId,  
+  text,  
+  createdAt  
+}  
+
+---
+
+# 9. Real-Time Communication
+
+## Backend (Socket.io)
+- Listens for connections  
+- Broadcasts messages  
+
+## Frontend
+- Connects via socket  
+- Listens for events:  
+  - new_message  
+  - typing  
+  - user_online  
+
+---
+
+# 10. Data Fetching Strategy
+
+Use one of:  
+- RTK Query (recommended)  
+- createAsyncThunk  
+
+Responsibilities:  
+- Fetch chats  
+- Fetch messages  
+- Send messages  
+
+---
+
+# 11. State Persistence
+
+Use:  
+redux-persist  
+
+Purpose:  
+- Keep user logged in after refresh  
+
+---
+
+# 12. Optimistic UI
+
+When sending a message:  
+1. Immediately add message to UI  
+2. Send request to backend  
+3. Confirm or rollback if failed  
+
+---
+
+# 13. Development Phases
+
+## Phase 1: Setup
+- Initialize frontend and backend  
+- Install dependencies  
+
+## Phase 2: Authentication
+- Implement Google OAuth  
+- Store user in DB  
+
+## Phase 3: Redux Setup
+- Create store and slices  
+
+## Phase 4: REST APIs
+- Chats and messages endpoints  
+
+## Phase 5: Chat UI
+- Build messaging interface  
+
+## Phase 6: Real-Time
+- Integrate Socket.io  
+
+## Phase 7: Enhancements
+- Typing indicators  
+- Notifications  
+
+---
+
+# 14. Best Practices
+
+- Keep slices modular  
+- Normalize state (avoid deep nesting)  
+- Separate server and UI state  
+- Use middleware for side effects  
+- Avoid unnecessary re-renders  
+
+---
+
+# 15. Future Improvements
+
+- Group chats  
+- File sharing  
+- Message reactions  
+- Read receipts  
+- Push notifications  
+
+---
+
+# 16. Conclusion
+
+This project demonstrates:  
+- Scalable state management with Redux Toolkit  
+- Real-time communication using WebSockets  
+- Secure authentication with Google OAuth  
+- Clean separation of frontend and backend  
+
+It is a strong full-stack project suitable for production-level applications.  
